@@ -2,6 +2,20 @@
 
 A simulator-agnostic end-to-end training/inference pipeline, including converting robotic manipulation trajectories into **LeRobot** format, publishing datasets to **Hugging Face**, fine-tuning **π₀/π₀.₅ (`openpi`)** Vision-Language-Action (VLA) models, and executing closed-loop inference.
 
+## Prerequisites
+
+### Cloud GPU Server (Training & Policy Server)
+* **Hardware:** NVIDIA GPU with CUDA support
+  * **Fine-Tuning (LoRA):** ≥ 22 GiB VRAM (tested on RTX 4090) and ~50 GiB free disk space
+  * **Inference Server:** ≥ 11 GiB VRAM (tested on RTX 4090) and ~50 GiB free disk space
+* **OS & Tools:** Linux (Ubuntu 20.04/22.04 recommended), `git`, `bash`, and [Poetry](https://python-poetry.org) (or standard Python virtual environment tools)
+* **Accounts:** A [Hugging Face](https://huggingface.co) account & access token (required for downloading/pushing datasets and checkpoints)
+
+### Local Machine (Closed-Loop Unity Inference Only)
+* **OS:** Windows 10/11 (no local GPU/CUDA required)
+* **Software:** Python `3.10+`, `git`, and an SSH client (for port-forwarding to the cloud server)
+* **Simulation Environment:** [Unity3d-Franka-FR3-Robotics-Simulation-VLA](https://github.com/MohammadWasil/Unity3d-Franka-FR3-Robotics-Simulation-VLA) installed and ready to run in Unity `2022.1+`.
+
 ## Dataset
 
 Download Dataset: https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place
