@@ -14,7 +14,7 @@ A simulator-agnostic end-to-end training/inference pipeline, including convertin
 ### Local Machine (Closed-Loop Unity Inference Only)
 * **OS:** Windows 10/11 (no local GPU/CUDA required)
 * **Software:** Python `3.10+`, `git`, and an SSH client (for port-forwarding to the cloud server)
-* **Simulation Environment:** [Unity3d-Franka-FR3-Robotics-Simulation-VLA](https://github.com) installed and ready to run in Unity `2022.1+`
+* **Simulation Environment:** [Unity3d-Franka-FR3-Robotics-Simulation-VLA](https://github.com/MohammadWasil/Unity3d-Franka-FR3-Robotics-Simulation-VLA) installed and ready to run in Unity `2022.1+`.
 
 ## Dataset
 
