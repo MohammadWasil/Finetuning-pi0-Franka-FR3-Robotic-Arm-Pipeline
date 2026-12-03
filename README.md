@@ -7,6 +7,7 @@ A simulator-agnostic end-to-end training/inference pipeline, including convertin
 ### Cloud GPU Server (Training & Policy Server)
 * **Hardware:** NVIDIA GPU with CUDA support
   * **Fine-Tuning (LoRA):** ≥ 22 GiB VRAM (tested on RTX 4090) and ~50 GiB free disk space
+  * **Fine-Tuning (Full):** ≥ 80 GiB VRAM (tested on A100) and ~100 GiB free disk space
   * **Inference Server:** ≥ 11 GiB VRAM (tested on RTX 4090) and ~50 GiB free disk space
 * **OS & Tools:** Linux (Ubuntu 20.04/22.04 recommended), `git`, `bash`, and [Poetry](https://python-poetry.org) (or standard Python virtual environment tools)
 * **Accounts:** A [Hugging Face](https://huggingface.co) account & access token (required for downloading/pushing datasets and checkpoints)
