@@ -32,6 +32,8 @@ The model was trained for 10K iterations.
       <th>Model</th>
       <th align="center">Mode</th>
       <th>Hardware</th>
+      <th>Loss</th>
+      <th>Batch Size</th>
       <th>Duration</th>
       <th>Cost</th>
       <th>Hugging Face</th>
@@ -43,19 +45,23 @@ The model was trained for 10K iterations.
       <td>π₀</td>
       <td align="center">Fine-Tuning (LoRA)</td>
       <td><b>RTX 4090</b><br>22 GiB VRAM<br>50 GiB Disk</td>
+      <td>0.013962</td>
+      <td>8</td>
       <td>3.5 Hours</td>
-      <td>€ 2.41</td>
+      <td>$2.41</td>
       <td><a href="https://huggingface.co/wasil11/pi0-franka-fr3-pick-and-place-lora">HuggingFace</a></td>
-      <td><img src="media/pi0-lora-finetuining.png" width="800" alt="pi0 LoRA Fine-Tuning"></td>
+      <td><img src="media/pi0-lora-finetuning.png" width="800" alt="pi0 LoRA Fine-Tuning"></td>
     </tr>
     <tr>
       <td>π₀</td>
       <td align="center">Fine-Tuning (Full)</td>
-      <td>-</td>
-      <td>In Progress</td>
-      <td>-</td>
-      <td>-</td>
-      <td>-</td>
+      <td><b>1x A100</b><br>80 GB VRAM</b><br>100 GB Disk</td>
+      <td>0.012886</td>
+      <td>16</td>
+      <td>~5 Hours</td>
+      <td>$5.80</td>
+      <td><a href="https://huggingface.co/wasil11/pi0-franka-fr3-pick-and-place-full">HuggingFace</a></td>
+      <td><img src="media/pi0-full-finetuning.png" width="800" alt="pi0 Full Fine-Tuning"></td>
     </tr>
     <tr>
       <td>π₀.₅</td>
@@ -65,10 +71,14 @@ The model was trained for 10K iterations.
       <td>-</td>
       <td>-</td>
       <td>-</td>
+      <td>-</td>
+      <td>-</td>
     </tr>
     <tr>
       <td>π₀.₅</td>
       <td align="center">Fine-Tuning (Full)</td>
+      <td>-</td>
+      <td>-</td>
       <td>-</td>
       <td>-</td>
       <td>-</td>
