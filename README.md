@@ -86,6 +86,39 @@ The model was trained for 10K iterations.
       <td>-</td>
       <td>-</td>
     </tr>
+    <tr>
+      <td>SmolVLA</td>
+      <td align="center">Fine-Tuning (Full) Action Expert</td>
+      <td>RTX 4090 <Br/> 16 GiB VRAM <Br/> 50 GiB Disk</td>
+      <td>In Progress</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <td>GR00T N1.7</td>
+      <td align="center">Fine-Tuning (LoRA)</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <td>GR00T N1.7</td>
+      <td align="center">Fine-Tuning (Full)</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+    </tr>
   </tbody>
 </table>
 
