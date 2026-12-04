@@ -88,11 +88,11 @@ The model was trained for 10K iterations.
     </tr>
     <tr>
       <td>SmolVLA</td>
-      <td align="center">Fine-Tuning (Full) Action Expert</td>
-      <td>RTX 4090 <Br/> 16 GiB VRAM <Br/> 50 GiB Disk</td>
+      <td align="center">Fine-Tuning (Full: Vision + VLM + Expert)</td>
+      <td>RTX 3090 <Br/> 24 GiB VRAM <Br/> 30 GiB Disk</td>
       <td>In Progress</td>
       <td>-</td>
-      <td>-</td>
+      <td>16</td>
       <td>-</td>
       <td>-</td>
       <td>-</td>
@@ -123,13 +123,27 @@ The model was trained for 10K iterations.
 </table>
 
 ### Inference Results
+
+To evaluated over a fixed number of randomized episodes - 20 trials.
+
+To ensure a fair, reproducible comparison across models without allowing indefinite random trial-and-error, all policies are evaluated under a fixed closed-loop benchmark protocol in Unity3D:
+
+- **Evaluation Setup:** **20 randomized rollouts** per model with novel ball spawn positions, running at a **15 Hz** control loop (`66.7 ms` per step).
+- **Episode Horizon (`Max Steps`):** Each trial is capped at **300 steps (20 seconds)** (~2–3x the average demonstration length). If the ball is not placed in the target zone within the limit, or if it is knocked out of the workspace, the trial is recorded as a **Failure**.
+- **Grasp Success Rate (`X / 20`):** Trials where the Franka FR3 successfully reaches, closes on, and lifts the ball cleanly off the surface.
+- **Full Pick & Place (`X / 20`):** Trials where the robot completes the entire task—grasping the ball and releasing it inside the target zone before the timeout.
+- **Avg Completion Time (`s`):** Mean wall-clock duration across successful trials, measuring trajectory efficiency and decisiveness.
+
 <table>
   <thead>
     <tr>
       <th>Model</th>
       <th align="center">Mode</th>
       <th>Hardware</th>
-      <th>Inference Attempts</th>
+      <th>Grasp Success Rate </th>
+      <th>Full Pick & Place</th>
+      <th>Avg Completion Time</th>
+      <th>Inference Rollout</th>
     </tr>
   </thead>
   <tbody>
@@ -137,11 +151,17 @@ The model was trained for 10K iterations.
       <td>π₀</td>
       <td align="center">Inference (LoRA)</td>
       <td><b>RTX 4090</b><br>11 GiB VRAM<br>50 GiB Disk</td>
+      <td>In Progress</td>
+      <td>In Progress</td>
+      <td>In Progress</td>
       <td><img src="media/pi0_lora_finetuning_inference_01.gif" width="600" alt="pi0 LoRA Inference"></td>
     </tr>
     <tr>
       <td>π₀</td>
       <td align="center">Inference (Full)</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
       <td>-</td>
       <td>-</td>
     </tr>
@@ -150,10 +170,16 @@ The model was trained for 10K iterations.
       <td align="center">Inference (LoRA)</td>
       <td>-</td>
       <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
     </tr>
     <tr>
       <td>π₀.₅</td>
       <td align="center">Inference (Full)</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
       <td>-</td>
       <td>-</td>
     </tr>
@@ -213,9 +239,16 @@ XLA_PYTHON_CLIENT_MEM_FRACTION=0.9 python scripts/train.py pi0_fr3_unity_low_mem
 
 4. Fine-tune SmolVLA
 ```bash
-.venv/smolvla/bin/python -c "from lerobot.datasets.lerobot_dataset import LeRobotDatasetMetadata; meta = LeRobotDatasetMetadata('wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place'); print(meta.camera_keys)"
+# Map wrist, external camera, state and action must be mapped to SmolVLA's expected LeRobot names 
+python -c "from lerobot.datasets.lerobot_dataset import LeRobotDatasetMetadata; meta = LeRobotDatasetMetadata('wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place'); print(meta.camera_keys)"
 
-.venv/smolvla/bin/lerobot-train \
+# `openpi` uses LeRobot v2.1 datasets, whereas the latest `lerobot` (`main`) requires v3.0. Convert the dataset locally (without overwriting the original v2.1 repo on Hugging Face) before training SmolVLA:
+
+python -m lerobot.scripts.convert_dataset_v21_to_v30 \
+  --repo-id=wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place \
+  --push-to-hub=false
+
+lerobot-train \
   --policy.path=lerobot/smolvla_base \
   --policy.device=cuda \
   --policy.use_amp=true \
@@ -223,17 +256,17 @@ XLA_PYTHON_CLIENT_MEM_FRACTION=0.9 python scripts/train.py pi0_fr3_unity_low_mem
   --policy.train_expert_only=false \
   --policy.empty_cameras=1 \
   --policy.push_to_hub=true \
-  --policy.repo_id="wasil11/smolvla-franka-fr3-full_finetune_pick-and-place_bs32" \
+  --policy.repo_id="wasil11/smolvla-franka-fr3-full_finetune_pick-and-place_bs16" \
   --dataset.repo_id="wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place" \
-  --rename_map='{"observation.images.exterior": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}' \
-  --batch_size=32 \
+  --rename_map='{"image": "observation.images.camera1", "wrist_image": "observation.images.camera2"}' \
+  --batch_size=16 \
   --steps=10000 \
   --save_freq=5000 \
   --log_freq=100 \
   --num_workers=4 \
-  --output_dir="outputs/train/smolvla-franka-fr3-full_finetune_pick-and-place_bs32" \
-  --job_name="smolvla_full_bs32_unfrozen" \
-  --wandb.enable=true
+  --output_dir="outputs/train/smolvla-franka-fr3-full_finetune_pick-and-place_bs16" \
+  --job_name="smolvla_full_bs16_unfrozen" \
+  --trackio.enable=true
 ```
 
 Stop here if you only want to train the model. The remaining steps cover running inference in the Unity3D simulation environment.
