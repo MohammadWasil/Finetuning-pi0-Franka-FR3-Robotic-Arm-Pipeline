@@ -181,8 +181,18 @@ poetry run python scripts/1_convert_to_lerobot.py \
 cd /workspace
 git clone git@github.com:MohammadWasil/Finetuning-pi0-Franka-FR3-Robotic-Arm-Pipeline.git
 cd Finetuning-pi0-Franka-FR3-Robotic-Arm-Pipeline
-bash installation.sh
-source .venv/bin/activate
+```
+
+For training openpi models:
+```bash
+bash environments/openpi/installation.sh
+source .venv/openpi/bin/activate
+```
+
+For training SmolVLA models:
+```bash
+bash environments/smolvla/installation.sh
+source .venv/smolvla/bin/activate
 ```
 
 2. Authenticate with Hugging Face (required to download and upload models or datasets from a private Hugging Face repository)
@@ -200,6 +210,32 @@ python scripts/compute_norm_stats.py --config-name pi0_fr3_unity_low_mem_finetun
 ```bash
 XLA_PYTHON_CLIENT_MEM_FRACTION=0.9 python scripts/train.py pi0_fr3_unity_low_mem_finetune --exp-name=fr3_pick_place --overwrite
 ```
+
+4. Fine-tune SmolVLA
+```bash
+.venv/smolvla/bin/python -c "from lerobot.datasets.lerobot_dataset import LeRobotDatasetMetadata; meta = LeRobotDatasetMetadata('wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place'); print(meta.camera_keys)"
+
+.venv/smolvla/bin/lerobot-train \
+  --policy.path=lerobot/smolvla_base \
+  --policy.device=cuda \
+  --policy.use_amp=true \
+  --policy.freeze_vision_encoder=false \
+  --policy.train_expert_only=false \
+  --policy.empty_cameras=1 \
+  --policy.push_to_hub=true \
+  --policy.repo_id="wasil11/smolvla-franka-fr3-full_finetune_pick-and-place_bs32" \
+  --dataset.repo_id="wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place" \
+  --rename_map='{"observation.images.exterior": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}' \
+  --batch_size=32 \
+  --steps=10000 \
+  --save_freq=5000 \
+  --log_freq=100 \
+  --num_workers=4 \
+  --output_dir="outputs/train/smolvla-franka-fr3-full_finetune_pick-and-place_bs32" \
+  --job_name="smolvla_full_bs32_unfrozen" \
+  --wandb.enable=true
+```
+
 Stop here if you only want to train the model. The remaining steps cover running inference in the Unity3D simulation environment.
 
 5. Download Checkpoint (if not already downloaded) & Launch the WebSocket Policy Server (Port 8000)

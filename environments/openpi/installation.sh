@@ -2,11 +2,12 @@
 set -euo pipefail
 
 # Resolve repository root dynamically regardless of where the script is called from
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VENV_DIR="${REPO_DIR}/.venv"
+ENV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "${ENV_DIR}/../.." && pwd)"
+VENV_DIR="${REPO_DIR}/.venv/openpi"
 OPENPI_DIR="${REPO_DIR}/third_party/openpi"
 
-echo "📂 Repo directory: ${REPO_DIR}"
+echo "Repo directory: ${REPO_DIR}"
 
 # 1. Install uv & create a local Python 3.11 virtual environment
 python3 -m pip install -q --upgrade pip uv
@@ -15,12 +16,11 @@ uv venv "${VENV_DIR}" --python 3.11 --seed --clear
 export VIRTUAL_ENV="${VENV_DIR}"
 export PATH="${VENV_DIR}/bin:${PATH}"
 
-# 2. Install Poetry and project dependencies directly into .venv
+# 2. Install Poetry and project dependencies directly into VENV_DIR
 pip install -q poetry
-poetry config virtualenvs.create true
+poetry config virtualenvs.create false
 
-cd "${REPO_DIR}"
-poetry lock
+cd "${ENV_DIR}"
 poetry install
 
 # 3. Clone forked openpi into third_party/openpi and install into the same .venv
@@ -48,4 +48,4 @@ except Exception:
     pass
 EOF
 
-echo "✅ Setup complete! Python version: $("${VENV_DIR}/bin/python" --version)"
+echo "Setup complete! Python version: $("${VENV_DIR}/bin/python" --version)"
