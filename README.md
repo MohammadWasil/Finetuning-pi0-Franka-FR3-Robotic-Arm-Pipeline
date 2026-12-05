@@ -19,7 +19,12 @@ A simulator-agnostic end-to-end training/inference pipeline, including convertin
 
 ## Dataset
 
-Download Dataset: https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place
+Dataset Generation steps: https://github.com/MohammadWasil/Unity3d-Franka-FR3-Robotics-Simulation-VLA
+
+| Dataset Version | LeRobot version | HuggingFace Link |
+| -------- | -------- | -------- |
+| v1.0    | LeRobot v2.1     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place)     |
+| v1.1    | LeRobot v3.0     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place-v30)     |
 
 ## Results
 
@@ -32,6 +37,7 @@ The model was trained for 10K iterations.
     <tr>
       <th>Model</th>
       <th align="center">Mode</th>
+      <th align="center">Dataset</th>
       <th>Hardware</th>
       <th>Loss</th>
       <th>Batch Size</th>
@@ -45,6 +51,7 @@ The model was trained for 10K iterations.
     <tr>
       <td>π₀</td>
       <td align="center">Fine-Tuning (LoRA)</td>
+      <td>v1.0</td>
       <td><b>RTX 4090</b><br>22 GiB VRAM<br>50 GiB Disk</td>
       <td>0.013962</td>
       <td>8</td>
@@ -56,6 +63,7 @@ The model was trained for 10K iterations.
     <tr>
       <td>π₀</td>
       <td align="center">Fine-Tuning (Full)</td>
+      <td>v1.0</td>
       <td><b>1x A100</b><br>80 GB VRAM</b><br>100 GB Disk</td>
       <td>0.012886</td>
       <td>16</td>
@@ -89,6 +97,7 @@ The model was trained for 10K iterations.
     <tr>
       <td>SmolVLA</td>
       <td align="center">Fine-Tuning (Full: Vision + VLM + Expert)</td>
+      <td>v1.1</td>
       <td> <b>1x RTX 3090</b> <Br/> 24 GiB VRAM <Br/> 25 GiB Disk</td>
       <td>0.047</td>
       <td>16</td>
@@ -100,6 +109,7 @@ The model was trained for 10K iterations.
     <tr>
       <td>SmolVLA</td>
       <td align="center">Only Action Expert FineTuning, Frozen Vision + VLM</td>
+      <td>v1.1</td>
       <td> <b>1x RTX 3090</b> <Br/> 24 GiB VRAM <Br/> 25 GiB Disk</td>
       <td>0.041</td>
       <td>64</td>
