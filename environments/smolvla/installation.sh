@@ -25,7 +25,7 @@ git clone git@github.com:MohammadWasil/lerobot.git "${LEROBOT_DIR}"
 
 # 4. Sync exact locked dependencies from lerobot's pyproject.toml/uv.lock into venvs/smolvla
 cd "${LEROBOT_DIR}"
-UV_PROJECT_ENVIRONMENT="${VENV_DIR}" uv sync --extra smolvla --python 3.12
+UV_PROJECT_ENVIRONMENT="${VENV_DIR}" uv sync --extra smolvla --extra dataset --extra training --python 3.12
 
 # 5. Verify installation
 "${VENV_DIR}/bin/python" -c "import torch, lerobot; print('CUDA available:', torch.cuda.is_available())"
