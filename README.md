@@ -98,6 +98,17 @@ The model was trained for 10K iterations.
       <td><img src="media/smolVLA-full-finetune-Vision-VLM-Expert-bs16.png" width="800" alt="pi0 Full Fine-Tuning"></td>
     </tr>
     <tr>
+      <td>SmolVLA</td>
+      <td align="center">Only Action Expert FineTuning, Frozen Vision + VLM</td>
+      <td> <b>1x RTX 3090</b> <Br/> 24 GiB VRAM <Br/> 25 GiB Disk</td>
+      <td>0.041</td>
+      <td>64</td>
+      <td>3 Hours</td>
+      <td>~$1.00</td>
+      <td><a href="https://huggingface.co/wasil11/smolvla-franka-fr3-action_expert_only_finetune_pick-and-place_bs64">HuggingFace</a></td>
+      <td><img src="" width="800" alt=""></td>
+    </tr>
+    <tr>
       <td>GR00T N1.7</td>
       <td align="center">Fine-Tuning (LoRA)</td>
       <td>-</td>
