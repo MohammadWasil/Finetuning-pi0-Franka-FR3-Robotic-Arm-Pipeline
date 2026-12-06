@@ -24,7 +24,7 @@ Dataset Generation steps: https://github.com/MohammadWasil/Unity3d-Franka-FR3-Ro
 | Dataset Version | LeRobot version | HuggingFace Link |
 | -------- | -------- | -------- |
 | v1.0    | LeRobot v2.1     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place)     |
-| v1.1    | LeRobot v3.0     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place-v30)     |
+| v1.1    | LeRobot v3.0     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place-v1.1)     |
 
 ## Results
 
