@@ -1,4 +1,5 @@
 .venv/
+.venv_wsl/
 third_party/
 checkpoints/
 wandb/
