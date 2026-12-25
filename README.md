@@ -290,6 +290,48 @@ lerobot-train \
   --trackio.enable=true
 ```
 
+4. Fine-tune Nvidia GR00T N1.7
+```bash
+# Download the dataset:
+hf auth login
+hf download --repo-type dataset wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place --local-dir dataset/
+
+# setup WandB:
+wandb login
+
+# Nvidia GR00T requires video files.
+# launch_finetune.py will immediately fail with FileNotFoundError when torchcodec looks for dataset/videos/chunk-000/image/episode_000000.mp4.
+python scripts/generate_video.py
+
+# Verify dataset + modality config by computing dataset stats (Optional) 
+python third_party/gr00t/gr00t/data/stats.py --dataset-path dataset/ --embodiment-tag NEW_EMBODIMENT --modality-config-path configs/gr00t/config.py
+
+# Additional Step:
+# create configs/gr00t/modality.json and their coresponding python file: configs/gr00t/config.py.
+# make sure to place it inside the dataset.
+mv configs/gr00t/modality.json /dataset/meta
+# Take help from [nvidia-gr00t-n17-data_config](https://github.com/MohammadWasil/Isaac-GR00T/blob/main/getting_started/data_config.md)
+
+# Launch 10K-step fine-tuning (48 GB A6000/L40S, frozen LLM)
+export CUDA_HOME=/usr/local/cuda
+export NUM_GPUS=1
+
+CUDA_VISIBLE_DEVICES=0 python \
+    third_party/gr00t/gr00t/experiment/launch_finetune.py \
+    --base-model-path nvidia/GR00T-N1.7-3B \
+    --dataset-path dataset \
+    --embodiment-tag NEW_EMBODIMENT \
+    --modality-config-path configs/gr00t/config.py \
+    --num-gpus $NUM_GPUS \
+    --output-dir checkpoints/gr00t_n17_fr3 \
+    --save-total-limit 5 \
+    --save-steps 5000 \ 
+    --max-steps 10000 \
+    --use-wandb \
+    --global-batch-size 32 \
+    --dataloader-num-workers 4
+```
+
 Stop here if you only want to train the model. The remaining steps cover running inference in the Unity3D simulation environment.
 
 5. Download Checkpoint (if not already downloaded) & Launch the WebSocket Policy Server (Port 8000)
