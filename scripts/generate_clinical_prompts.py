@@ -72,7 +72,7 @@ def extract_instrument_name(canonical_prompt: str) -> str:
 
 def generate_clinical_prompt(canonical_prompt: str, tool_name: str, episode_idx: int) -> str:
     # Load once before the 491-episode loop (e.g., your top-down frame showing all 5 tools)
-    REFERENCE_IMAGE_B64 = encode_image_base64("/mnt/d/ML/RobotLearning/robotic-arm-VLA-pipeline/surgery_items.png")
+    REFERENCE_IMAGE_B64 = encode_image_base64("/mnt/d/ML/RobotLearning/robotic-arm-VLA-pipeline/data/surgery_items.png")
 
     recent = recent_prompts_by_tool.get(tool_name, [])[-10:]
     avoid_clause = ""
