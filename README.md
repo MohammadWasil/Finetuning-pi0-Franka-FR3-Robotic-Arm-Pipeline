@@ -122,8 +122,8 @@ The model was trained for 10K iterations.
       <td>GR00T N1.7</td>
       <td align="center">Fine-Tuning (Full)</td>
       <td>v1.0</td>
-      <td> <b> 1x RTX A6000 </b> <Br/> 48.0 GB <Br/> 80.0 GB</td>
-      <td>-</td>
+      <td> <b> 1x RTX A6000 </b> <Br/> 48.0 GB VRAM <Br/> 80.0 GB Disk</td>
+      <td>0.0291</td>
       <td>32</td>
       <td>2 Hours</td>
       <td>~$2.00</td>
@@ -293,14 +293,14 @@ wandb login
 # launch_finetune.py will immediately fail with FileNotFoundError when torchcodec looks for dataset/videos/chunk-000/image/episode_000000.mp4.
 python scripts/generate_video.py
 
-# Verify dataset + modality config by computing dataset stats (Optional) 
-python third_party/gr00t/gr00t/data/stats.py --dataset-path dataset/ --embodiment-tag NEW_EMBODIMENT --modality-config-path configs/gr00t/config.py
-
 # Additional Step:
 # create configs/gr00t/modality.json and their coresponding python file: configs/gr00t/config.py.
 # make sure to place it inside the dataset.
 mv configs/gr00t/modality.json /dataset/meta
 # Take help from [nvidia-gr00t-n17-data_config](https://github.com/MohammadWasil/Isaac-GR00T/blob/main/getting_started/data_config.md)
+
+# Verify dataset + modality config by computing dataset stats (Optional) 
+python third_party/gr00t/gr00t/data/stats.py --dataset-path dataset/ --embodiment-tag NEW_EMBODIMENT --modality-config-path configs/gr00t/config.py
 
 # Launch 10K-step fine-tuning (48 GB A6000/L40S, frozen LLM)
 export CUDA_HOME=/usr/local/cuda
