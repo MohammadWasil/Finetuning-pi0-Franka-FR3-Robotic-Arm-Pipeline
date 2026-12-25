@@ -120,25 +120,15 @@ The model was trained for 10K iterations.
     </tr>
     <tr>
       <td>GR00T N1.7</td>
-      <td align="center">Fine-Tuning (LoRA)</td>
-      <td>-</td>
-      <td>-</td>
-      <td>-</td>
-      <td>-</td>
-      <td>-</td>
-      <td>-</td>
-      <td>-</td>
-    </tr>
-    <tr>
-      <td>GR00T N1.7</td>
       <td align="center">Fine-Tuning (Full)</td>
+      <td>v1.0</td>
+      <td> <b> 1x RTX A6000 </b> <Br/> 48.0 GB <Br/> 80.0 GB</td>
       <td>-</td>
-      <td>-</td>
-      <td>-</td>
-      <td>-</td>
-      <td>-</td>
-      <td>-</td>
-      <td>-</td>
+      <td>32</td>
+      <td>2 Hours</td>
+      <td>~$2.00</td>
+      <td> <a href="https://huggingface.co/wasil11/gr00t-n1.7-franka-fr3-ball-pick-and-place">HuggingFace</a> </td>
+      <td><img src="media/nvidia-gr00t-finetuning.png" width="800" alt="gr00t Fine-Tuning"></td>
     </tr>
   </tbody>
 </table>
@@ -325,7 +315,7 @@ CUDA_VISIBLE_DEVICES=0 python \
     --num-gpus $NUM_GPUS \
     --output-dir checkpoints/gr00t_n17_fr3 \
     --save-total-limit 5 \
-    --save-steps 5000 \ 
+    --save-steps 5000 \
     --max-steps 10000 \
     --use-wandb \
     --global-batch-size 32 \
