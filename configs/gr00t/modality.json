@@ -1,0 +1,39 @@
+{
+    "state": {
+        "single_arm": {
+            "original_key": "state",
+            "start": 0,
+            "end": 7
+        },
+        "gripper": {
+            "original_key": "state",
+            "start": 7,
+            "end": 8
+        }
+    },
+    "action": {
+        "single_arm": {
+            "original_key": "actions",
+            "start": 0,
+            "end": 7
+        },
+        "gripper": {
+            "original_key": "actions",
+            "start": 7,
+            "end": 8
+        }
+    },
+    "video": {
+        "front": {
+            "original_key": "image"
+        },
+        "wrist": {
+            "original_key": "wrist_image"
+        }
+    },
+    "annotation": {
+        "human.task_description": {
+            "original_key": "task_index"
+        }
+    }
+}

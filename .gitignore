@@ -4,5 +4,6 @@ third_party/
 checkpoints/
 wandb/
 outputs/
+dataset/
 
 train.log
