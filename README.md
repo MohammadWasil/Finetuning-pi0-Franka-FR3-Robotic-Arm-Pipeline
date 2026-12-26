@@ -322,6 +322,14 @@ CUDA_VISIBLE_DEVICES=0 python \
     --dataloader-num-workers 4
 ```
 
+Training Segmentation SAM3-Lora:
+
+```bash
+# Download the dataset from huggingface
+hf download wasil11/Franka-FR3-Surgical-Instrument-Segmentation-COCO --repo-type dataset --local-dir data/
+python3 scripts/segmentation/sam3_lora/train_sam3_lora.py --config scripts/segmentation/sam3_lora/sam3_lora.yaml
+```
+
 Stop here if you only want to train the model. The remaining steps cover running inference in the Unity3D simulation environment.
 
 5. Download Checkpoint (if not already downloaded) & Launch the WebSocket Policy Server (Port 8000)
