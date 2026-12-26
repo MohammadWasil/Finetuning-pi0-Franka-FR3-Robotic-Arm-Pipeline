@@ -1,0 +1,54 @@
+model:
+  family: sam3-lora
+  load_from_hf: true
+  sam3_checkpoint_path: null # required when load_from_hf is false
+  lora_weights_path: null
+  rank: 16
+  alpha: 32.0
+  dropout: 0.1
+  apply_to_vision_encoder: true
+  apply_to_text_encoder: false
+  apply_to_geometry_encoder: true
+  apply_to_detr_encoder: true
+  apply_to_detr_decoder: true
+  apply_to_mask_decoder: true
+  resolution: 1008
+  num_negative_prompts: 7
+  augmentation:
+    - {name: random_scale_crop, scale_range: [0.8, 1.2]}
+    # - {name: horizontal_flip, probability: 0.0}
+    - {name: photometric_distort, probability: 0.8, brightness: 0.15, contrast: 0.15,
+       saturation: 0.15, hue: 0.01, grayscale_probability: 0.00}
+    - {name: gamma, probability: 0.4, gamma_range: [0.7, 1.4]}
+    - {name: gaussian_blur, probability: 0.2, sigma_range: [0.2, 1.2]}
+    - {name: sharpness, probability: 0.2, factor_range: [0.5, 1.5]}
+    - {name: gaussian_noise, probability: 0.3, std_range: [0.005, 0.03]}
+    - {name: jpeg_compression, probability: 0.3, quality_range: [60, 100]}
+
+optimization:
+  optimizer: adamw
+  learning_rate: 5.0e-5
+  weight_decay: 0.01
+  scheduler: cosine
+  scheduler_interval: step
+  warmup_steps: 50
+
+data:
+  dataset_dir: path/to/dataset   # contains train/ and valid/ (or val/)
+  validation_split: 0.2          # used only when the dataset has no validation split
+
+trainer:
+  output_dir: results/sam3_lora_fr3_surgical
+  run_name: sam3_lora_fr3_surgical
+  epochs: 50
+  batch_size: 1
+  gradient_accumulation_steps: 32
+  num_workers: 2
+  gradient_clip_norm: 0.1
+  precision: auto
+  evaluation_interval: 2
+  checkpoint_interval: 10
+  seed: 42
+  device: null
+  resume_from: null
+  tensorboard: true
