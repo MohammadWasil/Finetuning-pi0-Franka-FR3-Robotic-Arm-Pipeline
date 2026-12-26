@@ -15,20 +15,23 @@ if command -v apt-get &> /dev/null; then
     sudo apt-get update && sudo apt-get install -y git ffmpeg
 fi
 
-# 2. Create and activate an isolated Python 3.11/3.12 virtual environment
-if command -v uv &> /dev/null; then
-    uv venv "${VENV_DIR}" --python 3.12
-else
-    python3.12 -m venv "${VENV_DIR}" || python3 -m venv "${VENV_DIR}"
+# 2. Install uv if needed and create an isolated Python 3.12 virtual environment
+if ! command -v uv &> /dev/null; then
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
 fi
 
+# 3. Create and activate an isolated Python 3.12 virtual environment
+rm -rf "${VENV_DIR}"
+uv venv "${VENV_DIR}" --python 3.12 --seed
+# shellcheck disable=SC1091
 source "${VENV_DIR}/bin/activate"
 
-python -m pip install --upgrade pip setuptools wheel
-
 # 3. Install PyTorch (CUDA 12.8) + Telekinesis Iris SAM3-LoRA + LeRobot/COCO helpers
+#python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+#python -m pip install "telekinesis-ai[iris-sam3-lora]" pycocotools datasets huggingface_hub tqdm
 
-python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-python -m pip install "telekinesis-ai[iris-sam3-lora]" pycocotools datasets huggingface_hub tqdm
+uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+uv pip install "telekinesis-ai[iris-sam3-lora]" pycocotools datasets huggingface_hub tqdm
 
 echo "Telekinesis environment ready! Activate with: source ${VENV_DIR}/bin/activate"
