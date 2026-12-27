@@ -34,7 +34,7 @@ optimization:
   warmup_steps: 50
 
 data:
-  dataset_dir: path/to/dataset   # contains train/ and valid/ (or val/)
+  dataset_dir: data/   # contains train/ and valid/ (or val/)
   validation_split: 0.2          # used only when the dataset has no validation split
 
 trainer:
