@@ -1,6 +1,12 @@
 # Robotic Arm VLA Pipeline
 
-A simulator-agnostic end-to-end training/inference pipeline, including converting robotic manipulation trajectories into **LeRobot** format, publishing datasets to **Hugging Face**, fine-tuning **π₀/π₀.₅ (`openpi`)** Vision-Language-Action (VLA) models, and executing closed-loop inference.
+A simulator-agnostic end-to-end training/inference pipeline, including converting robotic manipulation trajectories into **LeRobot** format, publishing datasets to **Hugging Face**, fine-tuning **π₀/π₀.₅ (`openpi`), smolVLA, GR00T N1.7** Vision-Language-Action (VLA) models, and executing closed-loop inference.
+
+## System Architecture
+
+At runtime, the pipeline decouples one-time spatial perception from high-frequency closed-loop control. For each command, an agentic LLM router and telekinesis.cornea (SAM 3) resolve the surgeon's intent and localize the target instrument and tray into cached (X, Y) base coordinates, allowing the fine-tuned VLA policy (π₀ / π₀.₅ / SmolVLA) to stream 8D action chunks at 15 Hz using lightweight dual-camera RGB views and a 12D state vector.
+
+![Surgical Scrub-Nurse Robotics VLA Pipeline](media/system_architecture_surgical_instrument_pick_place_unity3d_franka_fr3_vla.jpg)
 
 ## Prerequisites
 
@@ -21,10 +27,13 @@ A simulator-agnostic end-to-end training/inference pipeline, including convertin
 
 Dataset Generation steps: https://github.com/MohammadWasil/Unity3d-Franka-FR3-Robotics-Simulation-VLA
 
-| Dataset Version | LeRobot version | HuggingFace Link |
+| Dataset Version | Dataset Format | HuggingFace Link |
 | -------- | -------- | -------- |
-| v1.0    | LeRobot v2.1     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place)     |
-| v1.1    | LeRobot v3.0     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place-v1.1)     |
+| Ball Pick-and-Place (v1.0)    | LeRobot v2.1     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place)     |
+| Ball Pick-and-Place (v1.1)    | LeRobot v3.0     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place-v1.1)     |
+| Surgical Scrub-Nurse Simulation (v1.0)    | LeRobot v3.0     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Surgical-Scrub-Nurse-Simulation-Unity3D)     |
+| Surgical Instrument Segmentation    | COCO     | [Data](https://huggingface.co/datasets/wasil11/Franka-FR3-Surgical-Instrument-Segmentation-COCO)     |
+
 
 ## Results
 
@@ -332,6 +341,50 @@ python scripts/serve_fr3_policy.py
 
 This downloads the fine-tuned 9999 LoRA checkpoint from wasil11/pi0-fr3-unity-ball-pick-place-lora and starts openpi's WebSocket policy server on 0.0.0.0:8000.
 
+#### Part 1.1: Fine-Tuning Segmentation SAM3-LoRA (from Telekinesis):
+
+**System & Hardware Requirements:**
+* **OS:** Ubuntu 24.04 (`glibc >= 2.39` required for `telekinesis-axon` wheels)
+* Do not use Ubuntu 22.04 (`glibc 2.35`): `telekinesis-axon` only ships `manylinux_2_39` wheels, which causes `uv`/`pip` to silently downgrade `telekinesis-ai` to `0.3.0` and fail with `does not have an extra named iris-sam3-lora`.
+* **CUDA:** CUDA 12.8+ compatible GPU driver
+* **GPU (Recommended):** RTX 4090 48 GB VRAM (fastest training)
+* **GPU (Minimum):** RTX A6000 48 GB VRAM *(24 GB cards like standard RTX 4090 will hit CUDA OOM at default resolution/batch size)*
+* **Dataset Structure:** Make sure the dataset inside `data/` is organized into `train/` and `valid/` folders, with each folder containing its images and COCO annotation file named `_annotations.coco.json` (or `_annotation.coco.json` if configured that way in `sam3_lora.yaml`):
+  ```text
+  data/
+  ├── train/
+  │   ├── _annotations.coco.json
+  │   └── *.jpg / *.png
+  └── valid/
+      ├── _annotations.coco.json
+      └── *.jpg / *.png
+  ```
+
+```bash
+# Install the environment
+cd environments/telekinesis
+. installation.sh 
+cd ../..
+source .venv/telekinesis/bin/activate
+
+# Download the dataset from huggingface
+hf auth login
+hf download wasil11/Franka-FR3-Surgical-Instrument-Segmentation-COCO --repo-type dataset --local-dir data/
+
+# Fine-tune SAM3-LoRA
+python3 scripts/segmentation/sam3_lora/train_sam3_lora.py --config scripts/segmentation/sam3_lora/sam3_lora.yaml
+
+# To resume the finetuning:
+python scripts/segmentation/sam3_lora/train_sam3_lora.py --config scripts/segmentation/sam3_lora/sam3_lora.yaml --set trainer.resume_from=results/sam3_lora/latest.pt
+
+# Watch the losses, validation metrics, and previews in TensorBoard:
+tensorboard --logdir results/sam3_lora/tensorboard
+
+# To upload the trained checkpoint to huggingface (weights, YAML config, validation metrics, and TensorBoard logs)
+# or else, replace `.` with the specific file you want to upload.
+hf upload wasil11/SAM3-LoRA-Segmentation-Franka-FR3-Surgical-Instruments-Pick-and-Place ./results/sam3_lora/checkpoints/best.pt . --repo-type model
+```
+
 #### Part 2: Local Windows Machine (Bridge & Unity3D)
 
 1. One-Time Lightweight Client Installation (No CUDA/JAX Required) <Br/>
@@ -363,4 +416,7 @@ Wait ~30 seconds for the initial JAX JIT warm-up to complete and print "Server w
 
 ## Related Resources
 - **Simulation Environment:** Unity 3D Franka FR3 Physics & IK Simulation [Unity3d-Franka-FR3-Robotics-Simulation-VLA](https://github.com/MohammadWasil/Unity3d-Franka-FR3-Robotics-Simulation-VLA)
+
+- **Dataset:** The surgical instrument dataset for vla training is uploaded on Hugging Face repo: https://huggingface.co/datasets/wasil11/Franka-FR3-Surgical-Scrub-Nurse-Simulation-Unity3D
 - **Dataset:** The final dataset is uploaded on Hugging Face repo: https://huggingface.co/datasets/wasil11/Franka-FR3-Unity3d-Simulation-Ball-Pick-And-Place
+- **Segmentation Dataset:** The Segmentation dataset is uploaded on Hugging Face repo: https://huggingface.co/datasets/wasil11/Franka-FR3-Surgical-Instrument-Segmentation-COCO
