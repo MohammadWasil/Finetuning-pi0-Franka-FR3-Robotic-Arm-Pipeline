@@ -385,6 +385,41 @@ tensorboard --logdir results/sam3_lora/tensorboard
 hf upload wasil11/SAM3-LoRA-Segmentation-Franka-FR3-Surgical-Instruments-Pick-and-Place ./results/sam3_lora/checkpoints/best.pt . --repo-type model
 ```
 
+**Training Result**:
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th align="center">Mode</th>
+      <th align="center">Dataset</th>
+      <th>Hardware</th>
+      <th>Loss</th>
+      <th>Batch Size</th>
+      <th>Duration</th>
+      <th>Cost</th>
+      <th>Fine-tuned Model Available</th>
+      <th>Loss Curve</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SAM3</td>
+      <td align="center">Fine-Tuning (LoRA)</td>
+      <td>Surgical Instrument Segmentation</td>
+      <td><b>RTX 4090</b><br>48 GiB VRAM<br>32 GiB Disk</td>
+      <td>-</td>
+      <td>1</td>
+      <td>~10 Hours (10 epochs, early stopping)</td>
+      <td>$7.00</td>
+      <td><a href="https://huggingface.co/wasil11/SAM3-LoRA-Segmentation-Franka-FR3-Surgical-Instruments-Pick-and-Place">HuggingFace</a></td>
+      <td>NA</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
 #### Part 2: Local Windows Machine (Bridge & Unity3D)
 
 1. One-Time Lightweight Client Installation (No CUDA/JAX Required) <Br/>
