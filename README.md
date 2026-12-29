@@ -241,8 +241,8 @@ To ensure a fair, reproducible comparison across models without allowing indefin
   </tbody>
 </table>
 
-**Segmentation Evaluation**
-### Validation & Inference Benchmark aftr 10 epochs.
+#### Segmentation Validation & Inference Benchmark
+Total Epochs: 10
 
 | Metric | Segmentation Mask | Bounding Box | Description |
 | :--- | :---: | :---: | :--- |
@@ -252,7 +252,7 @@ To ensure a fair, reproducible comparison across models without allowing indefin
 
 ![validation mean average precision](media/sam3_result/validation_mAP.png)
 
-#### Per-Class Segmentation Performance (`val`)
+**Per-Class Segmentation Performance (`val`)**
 
 | Instrument Class | Segmentation Mask AP (`IoU 0.50:0.95`) | Segmentation Mask AP50 (`IoU 0.50`) | Bounding Box AP (`IoU 0.50:0.95`) | Bounding Box AP50 (`IoU 0.50`) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -275,6 +275,9 @@ Note:
 * **Near-Perfect Localization (`0.9812` Mean Box AP50):** The fine-tuned model reliably detects and classifies all 8 objects—including `1.0000` Box AP50 on the Needle Holder and `>0.94` across every instrument.
 * **Strong Mask Quality on Solid Objects (`0.8535` Mean Mask AP50):** Larger surfaces (`Destination Mayo`, `Instrument Mayo`, `Tray`) and solid-body tools (`Scalpel`, `Tweezer`) achieve `0.91–0.99` Mask AP50.
 * **Thin-Shank Geometry Effect (`0.50:0.95` IoU):** Narrow, open-ring instruments (`Langenbeck Retractor`, `Needle Holder`, `Clamp`) show high Box AP (`0.96–0.99`) and solid Mask AP50 (`0.65–0.70`), but drop under strict `0.50:0.95` IoU (`0.16–0.29`) because minor `1–2 px` boundary thickening along thin metallic shanks heavily penalizes IoU at `0.75–0.95` thresholds.
+
+#### [IMPORTANT] Downstream Architectural Decision: Using SAM3-LoRA as an Object Detector for VLA Grounding
+Because the fine-tuned model achieves **`0.9417` Box mAP (`0.9811` Box AP50)**—outperforming dense mask precision (`0.5866` Mask mAP) on thin, open-ring instruments such as the *Needle Holder* (`0.9870` vs. `0.1616`) and *Langenbeck Retractor* (`0.9846` vs. `0.1561`), I use SAM3-LoRA primarily as an **open-vocabulary object detector** in my agentic pipeline. Extracting 2D bounding-box centers `(cx, cy)` provides stable, low-noise pixel coordinates to condition the downstream Vision-Language-Action (VLA) policy without risking centroid drift from fragmented thin-tool masks.
 
 
 ## Setup and Usage 
