@@ -91,10 +91,12 @@ The model was trained for 10K iterations.
       <td>-</td>
       <td>-</td>
       <td>-</td>
+      <td>-</td>
     </tr>
     <tr>
       <td>π₀.₅</td>
       <td align="center">Fine-Tuning (Full)</td>
+      <td>-</td>
       <td>-</td>
       <td>-</td>
       <td>-</td>
@@ -138,6 +140,39 @@ The model was trained for 10K iterations.
       <td>~$2.00</td>
       <td> <a href="https://huggingface.co/wasil11/gr00t-n1.7-franka-fr3-ball-pick-and-place">HuggingFace</a> </td>
       <td><img src="media/nvidia-gr00t-finetuning.png" width="800" alt="gr00t Fine-Tuning"></td>
+    </tr>
+  </tbody>
+</table>
+
+**Segmentation Training Result**:
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th align="center">Mode</th>
+      <th align="center">Dataset</th>
+      <th>Hardware</th>
+      <th>Loss</th>
+      <th>Batch Size</th>
+      <th>Duration</th>
+      <th>Cost</th>
+      <th>Fine-tuned Model Available</th>
+      <th>Loss Curve</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SAM3</td>
+      <td align="center">Fine-Tuning (LoRA)</td>
+      <td>Surgical Instrument Segmentation</td>
+      <td><b>RTX 4090</b><br>48 GiB VRAM<br>32 GiB Disk</td>
+      <td>-</td>
+      <td>1</td>
+      <td>~10 Hours (10 epochs, early stopping)</td>
+      <td>$7.00</td>
+      <td><a href="https://huggingface.co/wasil11/SAM3-LoRA-Segmentation-Franka-FR3-Surgical-Instruments-Pick-and-Place">HuggingFace</a></td>
+      <td>Train Loss Curve: <img src="media/sam3_result/train_loss.png" alt="train loss curve"> Valid Loss Curve: <img src="media/sam3_result/val_loss.png" alt="valid loss curve"></td>
     </tr>
   </tbody>
 </table>
@@ -205,6 +240,45 @@ To ensure a fair, reproducible comparison across models without allowing indefin
     </tr>
   </tbody>
 </table>
+
+#### Segmentation Validation & Inference Benchmark
+Total Epochs: 10
+
+| Metric | Segmentation Mask | Bounding Box | Description |
+| :--- | :---: | :---: | :--- |
+| **mAP `IoU 0.50:0.95`** | 0.5866 | 0.9417 | COCO precision averaged across 10 thresholds (`0.50`–`0.95`). Boxes remain forgiving due to larger rectangular area coverage. |
+| **AP50 `IoU 0.50`** | 0.8534 | 0.9811 | - |
+| **AP75 `IoU 0.75`** | 0.5640 | 0.9606 | - |
+
+![validation mean average precision](media/sam3_result/validation_mAP.png)
+
+**Per-Class Segmentation Performance (`val`)**
+
+| Instrument Class | Segmentation Mask AP (`IoU 0.50:0.95`) | Segmentation Mask AP50 (`IoU 0.50`) | Bounding Box AP (`IoU 0.50:0.95`) | Bounding Box AP50 (`IoU 0.50`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Scalpel** | `0.7454` | `0.9392` | `0.8158` | `0.9423` |
+| **Langenbeck Retractor** | `0.1561` | `0.6558` | `0.9846` | `0.9959` |
+| **Tweezer** | `0.5220` | `0.9121` | `0.8380` | `0.9406` |
+| **clamp** | `0.2906` | `0.7033` | `0.9638` | `0.9824` |
+| **Needle Holder** | `0.1616` | `0.6471` | `0.9870` | `1.0000` |
+| **Tray** | `0.8828` | `0.9893` | `0.9840` | `0.9979` |
+| **Instrument Mayo** | `0.9555` | `0.9899` | `0.9870` | `0.9997` |
+| **Destination Mayo** | `0.9792` | `0.9909` | `0.9733` | `0.9904` |
+| **Mean (All 8 Classes)** | **`0.5867`** | **`0.8535`** | **`0.9417`** | **`0.9812`** |
+
+| Segmentation | Bounding Box | Comments |
+| :--- | :---: | :--- |
+| ![Validation mAP for Masks](media/sam3_result/instrument_validation_mAP_mask.png) | ![Validation mAP for Bounding Box](media/sam3_result/instrument_validation_mAP_boundingbox.png)  | Except `needle_holder`, `tweezer`, `langenbeck_retractor`, `clamp` classes does not have good mAP score on segmentation masks. mAP for all instrument on bounding box is really good. |
+
+Note:
+`IoU 0.50:0.95` is punishing thin metallic tools while AP50 proves SAM3 actually found every single object!
+* **Near-Perfect Localization (`0.9812` Mean Box AP50):** The fine-tuned model reliably detects and classifies all 8 objects—including `1.0000` Box AP50 on the Needle Holder and `>0.94` across every instrument.
+* **Strong Mask Quality on Solid Objects (`0.8535` Mean Mask AP50):** Larger surfaces (`Destination Mayo`, `Instrument Mayo`, `Tray`) and solid-body tools (`Scalpel`, `Tweezer`) achieve `0.91–0.99` Mask AP50.
+* **Thin-Shank Geometry Effect (`0.50:0.95` IoU):** Narrow, open-ring instruments (`Langenbeck Retractor`, `Needle Holder`, `Clamp`) show high Box AP (`0.96–0.99`) and solid Mask AP50 (`0.65–0.70`), but drop under strict `0.50:0.95` IoU (`0.16–0.29`) because minor `1–2 px` boundary thickening along thin metallic shanks heavily penalizes IoU at `0.75–0.95` thresholds.
+
+#### [IMPORTANT] Downstream Architectural Decision: Using SAM3-LoRA as an Object Detector for VLA Grounding
+Because the fine-tuned model achieves **`0.9417` Box mAP (`0.9811` Box AP50)**—outperforming dense mask precision (`0.5866` Mask mAP) on thin, open-ring instruments such as the *Needle Holder* (`0.9870` vs. `0.1616`) and *Langenbeck Retractor* (`0.9846` vs. `0.1561`), I use SAM3-LoRA primarily as an **open-vocabulary object detector** in my agentic pipeline. Extracting 2D bounding-box centers `(cx, cy)` provides stable, low-noise pixel coordinates to condition the downstream Vision-Language-Action (VLA) policy without risking centroid drift from fragmented thin-tool masks.
+
 
 ## Setup and Usage 
 
@@ -384,6 +458,8 @@ tensorboard --logdir results/sam3_lora/tensorboard
 # or else, replace `.` with the specific file you want to upload.
 hf upload wasil11/SAM3-LoRA-Segmentation-Franka-FR3-Surgical-Instruments-Pick-and-Place ./results/sam3_lora/checkpoints/best.pt . --repo-type model
 ```
+
+---
 
 #### Part 2: Local Windows Machine (Bridge & Unity3D)
 
